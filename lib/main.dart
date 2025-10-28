@@ -4,6 +4,7 @@ void main() {
   runApp(const MyApp());
 }
 
+// 🌸 Root App
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -11,18 +12,18 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Fun Signup App',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.light(
-          primary: Colors.purple.shade200,
-          secondary: Colors.pink.shade100,
-          surface: Colors.purple.shade50,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD8BFD8)),
+        useMaterial3: true,
+        fontFamily: 'Arial',
       ),
       home: const SignupPage(),
     );
   }
 }
 
+// 🌼 Signup Page
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
 
@@ -38,260 +39,281 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _confirmPasswordController =
       TextEditingController();
 
-  String? _selectedAvatar;
-
-  // Removed 😊, kept 4 avatars
-  final List<String> _avatars = ['🚀', '🌸', '😎', '🐱'];
+  String _selectedAvatar = '';
+  final List<String> _avatars = ['🚀', '🐼', '🌸', '🎵'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.purple.shade50,
+      backgroundColor: const Color(0xFFF8E8EE), // pastel pink
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFE0BBE4),
+        title: const Text(
+          'Join Us Today!',
+          style: TextStyle(color: Color(0xFF5D3A9B), fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+      ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 60),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                const Text(
-                  'Create Your Account 💫',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.deepPurple,
-                  ),
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 20),
+              Text(
+                'Create Your Account',
+                style: TextStyle(
+                  fontSize: 26,
+                  color: Colors.purple.shade700,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Join us for the fun and rewards!',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black54,
-                  ),
-                ),
-                const SizedBox(height: 30),
+              ),
+              const SizedBox(height: 24),
 
-                // Avatar Picker
-                const Text(
-                  'Choose your fun avatar:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.deepPurple,
-                  ),
+              // 🌈 Name Field
+              TextFormField(
+                controller: _nameController,
+                decoration: _inputDecoration('Full Name', Icons.person),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Please enter your name' : null,
+              ),
+              const SizedBox(height: 16),
+
+              // 📧 Email Field
+              TextFormField(
+                controller: _emailController,
+                decoration: _inputDecoration('Email Address', Icons.email),
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Please enter your email';
+                  if (!value.contains('@')) return 'Please enter a valid email';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // 🔒 Password Field
+              TextFormField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: _inputDecoration('Password', Icons.lock),
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Please enter a password';
+                  if (value.length < 6) return 'Password must be at least 6 characters';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // 🔒 Confirm Password Field
+              TextFormField(
+                controller: _confirmPasswordController,
+                obscureText: true,
+                decoration: _inputDecoration('Confirm Password', Icons.lock_outline),
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Please confirm your password';
+                  if (value != _passwordController.text) return 'Passwords do not match';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+
+              // 🧩 Avatar Picker
+              const Text(
+                'Choose your Avatar:',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF5D3A9B),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 16,
-                  children: _avatars.map((emoji) {
-                    final isSelected = _selectedAvatar == emoji;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedAvatar = emoji;
-                        });
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 20,
+                children: _avatars.map((emoji) {
+                  final isSelected = _selectedAvatar == emoji;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedAvatar = emoji;
+                      });
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? const Color(0xFFE0BBE4)
+                            : const Color(0xFFFDE2E4),
+                        borderRadius: BorderRadius.circular(50),
+                        border: Border.all(
                           color: isSelected
-                              ? Colors.purple.shade100
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isSelected
-                                ? Colors.deepPurple
-                                : Colors.purple.shade100,
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.purple.shade100.withOpacity(0.3),
-                              blurRadius: 4,
-                              offset: const Offset(2, 2),
-                            ),
-                          ],
+                              ? const Color(0xFF9D4EDD)
+                              : Colors.transparent,
+                          width: 2,
                         ),
-                        child: Text(
-                          emoji,
-                          style: const TextStyle(fontSize: 28),
+                      ),
+                      child: Text(
+                        emoji,
+                        style: const TextStyle(fontSize: 36),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 36),
+
+              // ✨ Sign Up Button
+              ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    if (_selectedAvatar.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please select an avatar!'),
+                          backgroundColor: Colors.deepPurple,
+                        ),
+                      );
+                      return;
+                    }
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => WelcomeScreen(
+                          name: _nameController.text,
+                          selectedAvatar: _selectedAvatar,
                         ),
                       ),
                     );
-                  }).toList(),
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFB39DDB),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 50, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
                 ),
-                const SizedBox(height: 24),
-
-                // Name Field
-                _buildTextField(
-                  controller: _nameController,
-                  label: 'Full Name',
-                  icon: Icons.person,
-                  validator: (value) =>
-                      value == null || value.isEmpty ? 'Enter your name' : null,
-                ),
-                const SizedBox(height: 16),
-
-                // Email Field
-                _buildTextField(
-                  controller: _emailController,
-                  label: 'Email Address',
-                  icon: Icons.email,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Enter your email';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Enter a valid email';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Password Field
-                _buildTextField(
-                  controller: _passwordController,
-                  label: 'Password',
-                  icon: Icons.lock,
-                  obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Enter a password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Confirm Password Field
-                _buildTextField(
-                  controller: _confirmPasswordController,
-                  label: 'Confirm Password',
-                  icon: Icons.lock_outline,
-                  obscureText: true,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Confirm your password';
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 30),
-
-                // Sign Up Button
-                ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      if (_selectedAvatar == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Please pick an avatar!'),
-                            backgroundColor: Colors.purple,
-                          ),
-                        );
-                        return;
-                      }
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WelcomePage(
-                            name: _nameController.text,
-                            avatar: _selectedAvatar!,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple.shade300,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 60, vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: const Text(
-                    'Sign Up',
-                    style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold),
+                child: const Text(
+                  'Sign Up',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                    letterSpacing: 1,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    String? Function(String?)? validator,
-    bool obscureText = false,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: obscureText,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: Colors.purple.shade300),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: const Color(0xFF9D4EDD)),
+      filled: true,
+      fillColor: Colors.white,
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE0BBE4), width: 1.2),
       ),
-      validator: validator,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF9D4EDD), width: 1.8),
+      ),
     );
   }
 }
 
-class WelcomePage extends StatelessWidget {
+// 🌈 Welcome Screen with fade + scale animation
+class WelcomeScreen extends StatefulWidget {
   final String name;
-  final String avatar;
-  const WelcomePage({super.key, required this.name, required this.avatar});
+  final String selectedAvatar;
+
+  const WelcomeScreen({
+    super.key,
+    required this.name,
+    required this.selectedAvatar,
+  });
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    );
+
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeIn,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.purple.shade50,
-      appBar: AppBar(
-        title: const Text('Welcome!'),
-        backgroundColor: Colors.purple.shade300,
-      ),
+      backgroundColor: const Color(0xFFE8E8FF), // pastel lavender
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              avatar,
-              style: const TextStyle(fontSize: 80),
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  widget.selectedAvatar,
+                  style: const TextStyle(fontSize: 80),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Welcome, ${widget.name}!',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF5D3A9B),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Your adventure starts now 🚀',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF7B7B9B),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Welcome, $name!',
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Colors.deepPurple,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
